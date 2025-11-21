@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas Interativo - AutoUSA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Indigo & Cool Gray -->
+    <!-- Application Structure Plan: Uma SPA com navegação superior agrupando os 9 blocos do BMC em temas lógicos (Visão Geral, Marketplace, Receita, Operações, Custos/Conversão). A interação principal é uma visualização baseada em "abas" na seção 'Marketplace', permitindo aos usuários dinamizar os dados (Proposta de Valor, Relacionamento, etc.) por segmento de cliente (Lojas, Particulares, Compradores). Esta estrutura sintetiza o relatório, tornando a estratégia de mercado "multi-lado" (multi-sided) muito mais fácil de entender do que uma simples lista ou grade. -->
+    <!-- Visualization & Content Choices: Informação do Relatório -> 3 Segmentos de Clientes. Objetivo -> Comparar estratégias específicas por segmento. Método -> Abas interativas JS (HTML/CSS/JS) para alternar blocos de conteúdo. Justificativa -> Sintetiza dados fragmentados em uma visão coerente. | Informação do Relatório -> 4 Fluxos de Receita e Projeções. Objetivo -> Mostrar composição da receita. Método -> Gráfico de Rosca (Chart.js). Justificativa -> Visualiza instantaneamente a alta dependência da 'Taxa de Sucesso' vs. 'SaaS'. | Informação do Relatório -> Operações Internas. Objetivo -> Agrupar funções internas. Método -> Grade de cartões de 3 colunas (HTML/Tailwind). Justificativa -> Agrupamento lógico. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; 
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            border-bottom-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+        }
+        .nav-link:hover {
+            color: #4f46e5;
+        }
+        .tab-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .tab-btn.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+        .tab-btn:not(.active) {
+            background-color: #e5e7eb; /* gray-200 */
+            color: #374151; /* gray-700 */
+        }
+        .tab-btn:not(.active):hover {
+            background-color: #d1d5db; /* gray-300 */
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; 
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-center">
+            <h1 class="text-2xl font-bold text-indigo-600">AutoUSA: Canvas Estratégico</h1>
+            <div class="flex flex-wrap justify-center gap-4 md:gap-6 mt-4 md:mt-0">
+                <button data-nav-link="home" class="nav-link active text-sm md:text-base font-medium pb-1">Visão Geral</button>
+                <button data-nav-link="marketplace" class="nav-link text-sm md:text-base font-medium pb-1">O Marketplace</button>
+                <button data-nav-link="revenue" class="nav-link text-sm md:text-base font-medium pb-1">Modelo de Receita</button>
+                <button data-nav-link="operations" class="nav-link text-sm md:text-base font-medium pb-1">Operações (Backstage)</button>
+                <button data-nav-link="strategy" class="nav-link text-sm md:text-base font-medium pb-1">Custos & Conversão</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <!-- Seção 1: Visão Geral -->
+        <section id="home" data-section-id="home">
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-sm border border-gray-200">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Conceito: "Webmotors for USA"</h2>
+                <p class="text-lg text-gray-600 mb-6">
+                    Esta é a visão geral do modelo de negócios para uma plataforma bilateral (Marketplace) focada no mercado automotivo dos EUA, começando com uma validação estratégica e Go-to-Market na Flórida.
+                </p>
+                <div class="p-4 bg-indigo-50 rounded-lg border border-indigo-200">
+                    <h3 class="font-semibold text-indigo-800">Status Atual: Validação (Go-to-Market)</h3>
+                    <p class="text-indigo-700">O ponto de partida é uma rede de contatos sólida com <strong class="font-bold">80 lojas parceiras</strong> já mapeadas na Flórida, prontas para o onboarding.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 2: O Marketplace (Clientes & Valor) -->
+        <section id="marketplace" data-section-id="marketplace" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">O Ecossistema do Marketplace</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Nosso modelo é um "Marketplace Bilateral" (ou Trilateral) que precisa entregar valor distinto para três segmentos diferentes. Use os botões abaixo para explorar a estratégia para cada um.
+            </p>
+
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button data-tab-target="b2b" class="tab-btn active text-sm md:text-base font-medium py-2 px-4 rounded-md">Lojas (B2B)</button>
+                <button data-tab-target="c2c" class="tab-btn text-sm md:text-base font-medium py-2 px-4 rounded-md">Particulares (C2C)</button>
+                <button data-tab-target="b2c" class="tab-btn text-sm md:text-base font-medium py-2 px-4 rounded-md">Compradores (B2C)</button>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Conteúdo Lojas (B2B) -->
+                <div id="b2b" data-tab-content="b2b">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Proposta de Valor: Lojas (Dealers)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Gestão Moderna de Estoque:</strong> Dashboard intuitivo e visual para cadastro rápido.</li>
+                            <li><strong>Conversão de Crédito:</strong> Ferramenta integrada que pré-qualifica o comprador financeiramente.</li>
+                            <li><strong>Custo-Benefício Previsível:</strong> Modelo híbrido ($299 fixo) + Taxa de Sucesso ($500).</li>
+                        </ul>
+
+                        <hr class="my-6">
+                        <h4 class="text-xl font-semibold mb-3">Relacionamento e Canais (B2B)</h4>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-md border">
+                                <h5 class="font-semibold text-gray-800">Canais de Aquisição</h5>
+                                <p class="text-gray-600">Vendas diretas (Field Sales) para ativação das 80 lojas iniciais.</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-md border">
+                                <h5 class="font-semibold text-gray-800">Relacionamento</h5>
+                                <p class="text-gray-600">Gerente de Contas (Customer Success) dedicado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Particulares (C2C) -->
+                <div id="c2c" data-tab-content="c2c" class="hidden">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-2xl font-semibold text-teal-700 mb-4">Proposta de Valor: Vendedores Particulares</h3>
+                        <p class="text-gray-600 mb-4">Perfil: Pessoas físicas querendo evitar a baixa avaliação de "Trade-in" das concessionárias, mas com medo de vender no Facebook.</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Venda Segura:</strong> Fuja dos estranhos do Craigslist. Ambiente verificado com KYC (Verificação de Identidade).</li>
+                            <li><strong>Modelo Freemium Inteligente:</strong> Plano Grátis (5 fotos, 30 dias) ou Premium ($29 p/ 15 fotos, 60 dias).</li>
+                            <li><strong>Regra Anti-Dealer:</strong> Apenas 1 carro ativo por vez, garantindo que é venda particular real.</li>
+                        </ul>
+                        
+                        <hr class="my-6">
+                        <h4 class="text-xl font-semibold mb-3">Relacionamento e Canais (C2C)</h4>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-md border">
+                                <h5 class="font-semibold text-gray-800">Canais de Aquisição</h5>
+                                <p class="text-gray-600">SEO/Conteúdo focado em "Sell My Car Florida" e "Private Party Value".</o>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-md border">
+                                <h5 class="font-semibold text-gray-800">Relacionamento</h5>
+                                <p class="text-gray-600">Autoatendimento 100% digital com moderação de anúncios para evitar golpes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Compradores (B2C) -->
+                <div id="b2c" data-tab-content="b2c" class="hidden">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-2xl font-semibold text-sky-700 mb-4">Proposta de Valor: Compradores</h3>
+                        <p class="text-gray-600 mb-4">Perfil: Público geral, "Credit Challengers" (precisam de financiamento) e migrantes frustrados do Facebook.</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong>Transparência Radical (Carfax):</strong> Todo carro com histórico verificado ou facilitado.</li>
+                            <li><strong>Financiamento Integrado:</strong> Aprovação de crédito em segundos via App (impossível no Marketplace).</li>
+                            <li><strong>UX/UI Superior:</strong> Navegação fluida, limpa e moderna.</li>
+                            <li><strong>Incentivo Financeiro:</strong> "Gas Card" (Cartão Gasolina) de $100 para fechar pelo app.</li>
+                        </ul>
+                        
+                        <hr class="my-6">
+                        <h4 class="text-xl font-semibold mb-3">Relacionamento e Canais (B2C)</h4>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-md border">
+                                <h5 class="font-semibold text-gray-800">Canais de Aquisição</h5>
+                                <p class="text-gray-600">Marketing Digital de "Isca" (Carfax Grátis, Simulação de Crédito).</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-md border">
+                                <h5 class="font-semibold text-gray-800">Relacionamento</h5>
+                                <p class="text-gray-600">Suporte via Chatbot + "Concierge Financeiro" (ajuda humana para aprovar o crédito).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 3: Modelo de Receita -->
+        <section id="revenue" data-section-id="revenue" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Modelo de Receita</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                A estratégia de receita é diversificada, combinando recorrência (SaaS) com taxas de sucesso e comissões, garantindo estabilidade e alto potencial de lucro.
+            </p>
+            
+            <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 space-y-4">
+                    <h3 class="text-xl font-semibold mb-2">Fontes de Receita Principais</h3>
+                    
+                    <div class="p-3 bg-gray-50 rounded-md border">
+                        <strong class="text-indigo-600">1. Assinatura SaaS (Dealers)</strong>
+                        <p class="text-sm text-gray-600">$299,00 / mês por loja. Cobre custos fixos e gera recorrência.</p>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-md border border-green-200">
+                        <strong class="text-green-700">2. Taxa de Sucesso (Dealers)</strong>
+                        <p class="text-sm text-gray-600">$500,00 / carro vendido via plataforma. Principal fonte de lucro.</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-md border">
+                        <strong class="text-indigo-600">3. Anúncios Particulares (C2C)</strong>
+                        <p class="text-sm text-gray-600">Plano Basic ($0) e Plano Plus ($29). Foco em tráfego, não lucro.</p>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-md border">
+                        <strong class="text-indigo-600">4. Comissão de Financiamento</strong>
+                        <p class="text-sm text-gray-600">"Kickback" (comissão) dos bancos por empréstimos originados no app.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-center mb-4">Visualização da Projeção de Receita (Base 80 Lojas)</h3>
+                    <p class="text-sm text-center text-gray-500 mb-4">Estimativa visual baseada nas projeções. As comissões de financiamento e anúncios são estimativas para fins de visualização.</p>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 4: Operações (Backstage) -->
+        <section id="operations" data-section-id="operations" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Operações (Backstage)</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Estes são os pilares internos necessários para fazer o marketplace funcionar com segurança e eficiência.
+            </p>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Recursos Chave</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li>Plataforma tecnológica robusta</li>
+                        <li>Parceria de Dados (Carfax)</li>
+                        <li>Rede de Credores (Bancos)</li>
+                        <li>Sistema de Moderação e KYC</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Atividades Chave</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li>Integração e manutenção de APIs</li>
+                        <li>Moderação de anúncios (anti-fraude)</li>
+                        <li>Onboarding de estoque B2B</li>
+                        <li>Processamento de crédito</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Parcerias Chave</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li>Provedores de Histórico (Carfax)</li>
+                        <li>Financeiras & Bancos</li>
+                        <li>As 80 Lojas Iniciais</li>
+                        <li>Oficinas (Inspeção pré-compra)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 5: Custos & Conversão -->
+        <section id="strategy" data-section-id="strategy" class="hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Custos & Estratégia de Conversão</h2>
+            <p class="text-lg text-gray-600 mb-6">
+                Análise da estrutura de custos e as táticas ("playbook") para converter usuários de plataformas concorrentes como o Facebook Marketplace.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Estrutura de Custos</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li><strong>Custo de Dados (API):</strong> Pagamento por consulta de Carfax/VIN (alto volume).</li>
+                        <li><strong>Tecnologia & Servidores:</strong> Custo de desenvolvimento e cloud (AWS/Google).</li>
+                        <li><strong>Marketing de Incentivo:</strong> Custo dos "Gas Cards" (Cartões Gasolina) dados aos compradores.</li>
+                        <li><strong>Verificação de Identidade (KYC):</strong> Custo para verificar vendedores particulares (essencial para segurança).</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Playbook de Conversão (vs. Facebook)</h3>
+                    <div class="space-y-4">
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                            <strong class="text-red-700">1. O Fator Medo (Carfax)</strong>
+                            <p class="text-red-600">"No Facebook é no escuro. Aqui você vê o histórico <strong class="font-semibold">Carfax</strong> antes de sair de casa."</L>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                            <strong class="text-green-700">2. O Fator Bolso (Financiamento)</strong>
+                            <p class="text-green-600">"Trabalhamos com 15 bancos para aprovar seu <strong class="font-semibold">financiamento</strong> na hora. Saia dirigindo hoje."</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <strong class="text-blue-700">3. O Fator Valor (Private Seller)</strong>
+                            <p class="text-blue-600">"A concessionária ofereceu $10k no seu carro? Anuncie aqui de <strong class="font-semibold">graça</strong> e venda por $14k."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-6 mt-12 border-t border-gray-200">
+        <p class="text-sm text-gray-500">AutoUSA Strategic Canvas | Aplicação Interativa</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const navLinks = document.querySelectorAll('[data-nav-link]');
+            const sections = document.querySelectorAll('[data-section-id]');
+
+            function showSection(targetId) {
+                sections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.classList.remove('hidden');
+                    } else {
+                        section.classList.add('hidden');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    if (link.dataset.navLink === targetId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.dataset.navLink;
+                    showSection(targetId);
+                });
+            });
+
+            const tabButtons = document.querySelectorAll('[data-tab-target]');
+            const tabContents = document.querySelectorAll('[data-tab-content]');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.dataset.tabTarget;
+
+                    tabContents.forEach(content => {
+                        if (content.id === targetId) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+
+                    tabButtons.forEach(btn => {
+                        if (btn.dataset.tabTarget === targetId) {
+                            btn.classList.add('active');
+                        } else {
+                            btn.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            const ctx = document.getElementById('revenueChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            'Taxa de Sucesso (Dealers)', 
+                            'Assinatura SaaS (Dealers)', 
+                            'Comissão Financiamento (Est.)', 
+                            'Anúncios Particulares (Est.)'
+                        ],
+                        datasets: [{
+                            label: 'Projeção de Receita',
+                            data: [80000, 23920, 15000, 2000],
+                            backgroundColor: [
+                                'rgb(16, 185, 129)', // green-500
+                                'rgb(79, 70, 229)',  // indigo-600
+                                'rgb(59, 130, 246)', // blue-500
+                                'rgb(209, 213, 219)' // gray-300
+                            ],
+                            borderColor: '#f8fafc',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    boxWidth: 12,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
